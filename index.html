@@ -45,7 +45,7 @@ details{font-size:13.5px}summary{cursor:pointer;font-weight:bold;color:var(--nv)
 @media(min-width:1000px){#v-ini{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#v-ini>.hero,#v-ini>.ban,#v-ini>.mn,#v-ini>.g3,#v-ini>details,#v-ini>p{grid-column:1/-1}}
 </style></head><body><div class="w">
 <div class="top"><b><img class="lg" src="icon-192.png" alt="">Mis Finanzas</b><button class="ib" data-a="nav" data-v="aj" id="pn">⚙️ Perfil</button></div>
-<p class="hp" id="who">Cargando…</p>
+<p class="hp" id="who">Cargando…</p><div id="sb"></div>
 
 <section id="v-ini">
 <div class="hero"><small>Plata disponible ahora</small><b id="cash"></b><div class="ln" id="hl"></div></div>
@@ -165,7 +165,7 @@ else if(a==="yy"){yr+= +b.dataset.d;render()}
 else if(a==="ab"){const x=data("movs").find(z=>z.id===id),v=parseFloat($("a"+id).value);if(x&&v>0){await upd("movs",id,{abonado:Math.min(x.monto,(x.abonado||0)+v)});toast("Abono registrado ✓")}}
 else if(a==="ap"){const x=data("metas").find(z=>z.id===id),v=parseFloat($("g"+id).value);if(x&&v>0){await upd("metas",id,{ahorrado:(x.ahorrado||0)+v});await add("movs",{t:"aho",monto:v,fecha:hoy(),desc:"Meta: "+x.nombre,cat:"Ahorro",metodo:"Efectivo",ts:Date.now()});toast("Aporte guardado ✓")}}
 else if(a==="ac"){const n=$("cn2").value.trim();if(n&&!cats().includes(n)){cfg.extra.push({n,b:$("cb").value});$("cn2").value="";saveCfg();tabs()}}
-else if(a==="dc"){cfg.extra.splice(+b.dataset.i,1);saveCfg();tabs()}else if(a==="ex")exportar();else if(a==="bk")bajar("mis-finanzas-copia.json",JSON.stringify({movs:L.movs,metas:L.metas,cfg}),"application/json");else if(a==="gi")entrar();else if(a==="go")salir()}catch(er){toast("No se pudo completar")}});
+else if(a==="dc"){cfg.extra.splice(+b.dataset.i,1);saveCfg();tabs()}else if(a==="ex")exportar();else if(a==="bk")bajar("mis-finanzas-copia.json",JSON.stringify({movs:L.movs,metas:L.metas,cfg}),"application/json");else if(a==="gi")entrar();else if(a==="go")salir();else if(a==="no"){localStorage.setItem("mf_no","1");estado()}}catch(er){toast("No se pudo completar")}});
 $("go").onclick=guardar;$("cn").onclick=limpiar;
 $("gm").onclick=async()=>{const n=$("mn").value.trim(),o=parseFloat($("mo").value);if(!n||!(o>0)){toast("Escribe nombre y objetivo");return}try{await add("metas",{nombre:n,objetivo:o,ahorrado:0,ts:Date.now()});$("mn").value="";$("mo").value="";toast("Meta creada ✓")}catch(e){toast("No se pudo guardar")}};
 $("ini").onchange=()=>{cfg.ini=parseFloat($("ini").value)||0;saveCfg()};$("ref").onchange=()=>{cfg.ref=parseFloat($("ref").value)||0;saveCfg()};
@@ -209,7 +209,8 @@ if(SY.un)SY.un();SY.un=ref.onSnapshot(s=>{if(s.metadata.hasPendingWrites||!s.exi
 async function entrar(){if(!await fbInit()){toast("La sincronización no está configurada");return}try{await SY.au.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){toast("No se pudo iniciar sesión ("+(e.code||"error")+")")}}
 async function salir(){if(SY.un)SY.un();SY.un=null;SY.ref=null;SY.u=null;try{await SY.au.signOut()}catch(e){}estado();toast("Sesión cerrada")}
 async function iniciarFB(){if(!fbOK())return;if(!await fbInit()){SY.st="⚠️ No se pudo cargar Firebase";estado();return}SY.au.onAuthStateChanged(u=>{if(u)conectar(u);else{SY.ref=null;SY.u=null;estado()}})}
-function estado(){const e=$("sy");if(!e)return;
+function estado(){const bn=$("sb");if(bn)bn.innerHTML=fbOK()&&!SY.u&&!localStorage.getItem("mf_no")?'<div class="c" style="text-align:center"><b>☁️ Sincroniza tus datos</b><p class="hp" style="margin:4px 0 10px">Entra con Google y verás lo mismo en tu celular, tablet y PC.</p><button class="go" data-a="gi" style="margin:0">Iniciar sesión con Google</button><button class="x" data-a="no" style="font-size:13px;margin-top:6px">Ahora no</button></div>':"";
+const e=$("sy");if(!e)return;
 e.innerHTML=!fbOK()?'<p class="hp">La sincronización no está activada en esta copia de la app. Sigue la guía del README (sección Google) para activarla.</p>':SY.u?'<p class="hp">☁️ Conectado como <b>'+esc(SY.u.email||"")+'</b><br>'+esc(SY.st||"")+'</p><button class="b2" data-a="go">Cerrar sesión</button><p class="hp" style="margin-top:8px">Inicia sesión con esta misma cuenta de Google en tus otros dispositivos y verás lo mismo.</p>':'<button class="go" data-a="gi" style="margin-top:0">Iniciar sesión con Google</button><p class="hp" style="margin-top:8px">'+esc(SY.st||"")+'</p>'}
 estado();iniciarFB();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
